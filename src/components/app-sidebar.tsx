@@ -138,7 +138,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                   tooltip='이메일 보내기'
                   className='h-9'
                 >
-                  <a href='mailto:contact@tommyshin.com'>
+                  <a href='mailto:taeill012@gmail.com'>
                     <Mail className='size-4' />
                     <span className='group-data-[collapsible=icon]:hidden'>
                       이메일
@@ -148,7 +148,11 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
               </SidebarMenuItem>
               <SidebarMenuItem>
                 <SidebarMenuButton asChild tooltip='GitHub' className='h-9'>
-                  <a href='https://github.com' target='_blank' rel='noreferrer'>
+                  <a
+                    href='https://github.com/bigone-77'
+                    target='_blank'
+                    rel='noreferrer'
+                  >
                     <Github className='size-4' />
                     <span className='group-data-[collapsible=icon]:hidden'>
                       GitHub
