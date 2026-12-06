@@ -21,7 +21,7 @@ import { auth } from '@/lib/auth';
 import { getPublishedPost } from '@/lib/blog';
 import { BreadcrumbSetter } from '@/lib/breadcrumb-store';
 import { extractHeadings } from '@/lib/toc';
-import { getFormattedDate } from '@/lib/utils';
+import { getFormattedDate, toPlainExcerpt } from '@/lib/utils';
 import { getMDXComponents } from '@/mdx-components';
 
 import { BlogSeriesAccordion } from './_components/blog-series-accordion';
@@ -48,23 +48,29 @@ export async function generateMetadata({
     };
   }
 
-  const { title, tags, thumbnail } = post;
+  const { title, tags, thumbnail, content, createdAt } = post;
 
   const ogImage = thumbnail || '/og-image.png';
+  // 본문 요약을 description으로 쓰고, 요약이 비면(이미지·코드만 있는 글 등) 제목 기반 문구로 대체
+  const description =
+    toPlainExcerpt(content, 160) || `${title} - Tommy의 기술 포스트`;
 
   return {
     title: title,
-    description: `${title} - Tommy의 기술 포스트`,
+    description,
     keywords: tags?.join(', '),
     alternates: {
       canonical: `/blog/${id}`,
     },
     openGraph: {
       title: `${title} | const-tommy.dev`,
-      description: `${title} - Tommy의 기술 블로그`,
+      description,
       url: `/blog/${id}`,
+      siteName: 'const-tommy.dev',
       locale: 'ko_KR',
       type: 'article',
+      publishedTime: createdAt.toISOString(),
+      tags,
       images: [
         {
           url: ogImage,
