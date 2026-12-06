@@ -15,6 +15,7 @@ import { AppLayout } from '@/components/app-layout';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { H2Typography } from '@/components/ui/typography';
+import { VisitorStats } from '@/components/visitor-stats';
 import {
   GetDailyTilsQuery,
   GetPostsQuery,
@@ -96,6 +97,9 @@ export default async function HomePage() {
               </p>
             </div>
           </div>
+
+          {/* 소개 문구와 "소개 더보기" 버튼 사이 */}
+          <VisitorStats />
 
           <Button
             size='lg'
