@@ -7,6 +7,14 @@ const { auth } = NextAuth(authConfig);
 
 const ADMIN_ROUTES = ['/blog/write', '/blog/edit', '/til/write', '/til/edit'];
 
+function extractClientIp(headers: Headers): string {
+  return (
+    headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
+    headers.get('x-real-ip')?.trim() ||
+    '127.0.0.1'
+  );
+}
+
 export default auth(async function middleware(req) {
   const { nextUrl } = req;
   const { pathname } = nextUrl;
@@ -24,6 +32,8 @@ export default auth(async function middleware(req) {
 
   const requestHeaders = new Headers(req.headers);
   requestHeaders.set('x-pathname', pathname);
+  // 클라이언트가 직접 보낸 x-client-ip는 덮어써서 위조를 막는다
+  requestHeaders.set('x-client-ip', extractClientIp(req.headers));
 
   return NextResponse.next({
     request: {

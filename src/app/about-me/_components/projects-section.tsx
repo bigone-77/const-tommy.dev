@@ -1,17 +1,16 @@
 import { ProjectCard } from '@/app/project/_components/project-card';
-import { GET_PROJECTS } from '@/app/project/page.queries';
 import { BlurFade } from '@/components/ui/blur-fade';
 import { H2Typography, PTypography } from '@/components/ui/typography';
-import { getClient } from '@/lib/apollo-client';
+import { prisma } from '@/lib/prisma';
 
 export async function ProjectsSection() {
-  const { data } = await getClient().query({
-    query: GET_PROJECTS,
-    variables: { isFeatured: null, status: null, take: null },
-    context: { fetchOptions: { cache: 'no-store' } },
+  // 빌드 시점에도 데이터를 가져와 정적으로 생성하기 위해,
+  // 자기 자신의 /api/graphql을 HTTP로 호출하지 않고 Prisma로 직접 조회한다.
+  // (allProjects resolver와 동일한 조건. 갱신 주기는 about-me/page.tsx의 revalidate)
+  const allProjects = await prisma.project.findMany({
+    where: { published: true },
+    orderBy: { createdAt: 'desc' },
   });
-
-  const allProjects = data?.allProjects || [];
 
   if (allProjects.length === 0) return null;
 

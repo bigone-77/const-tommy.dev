@@ -1,14 +1,12 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { headers } from 'next/headers';
 
+import { getClientIp } from '@/lib/client-ip';
 import { prisma } from '@/lib/prisma';
 
 export async function incrementView(id: string) {
-  const headerList = await headers();
-
-  const ip = headerList.get('x-forwarded-for')?.split(',')[0] || '127.0.0.1';
+  const ip = await getClientIp();
 
   try {
     const oneDayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);

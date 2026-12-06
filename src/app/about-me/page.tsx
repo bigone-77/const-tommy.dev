@@ -14,6 +14,9 @@ import { SkillsetSection } from './_components/skillset-section';
 import { StrengthSection } from './_components/strength-section';
 import { SummarySection } from './_components/summary-section';
 
+// 정적 생성 + 1시간마다 재생성 (ProjectsSection의 프로젝트 목록 반영용)
+export const revalidate = 3600;
+
 export const metadata: Metadata = {
   title: 'About Me',
   description: 'Tommy(신태일)의 포트폴리오',

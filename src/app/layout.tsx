@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import localFont from 'next/font/local';
-import { headers } from 'next/headers';
 
 import { GoogleTagManager } from '@next/third-parties/google';
 
@@ -68,14 +67,13 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function RootLayout({
+export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const headerList = await headers();
-  const ip = headerList.get('x-forwarded-for')?.split(',')[0] || '127.0.0.1';
-
+  // headers()를 여기서 호출하면 앱 전체가 동적 렌더링이 되므로,
+  // IP는 SiteTracker → trackSiteVisit(Server Action)에서 읽는다.
   return (
     <html lang='ko' suppressHydrationWarning>
       <body className={pretendard.className}>
@@ -87,7 +85,7 @@ export default async function RootLayout({
             disableTransitionOnChange
           >
             <SidebarProvider>
-              <SiteTracker ip={ip} />
+              <SiteTracker />
               <AppSidebar />
               <SidebarInset>
                 <header className='bg-background/80 sticky top-0 z-50 flex h-16 shrink-0 items-center gap-2 border-b px-4 backdrop-blur-md transition-all duration-200'>

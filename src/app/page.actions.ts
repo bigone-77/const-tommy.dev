@@ -7,10 +7,13 @@ import rehypePrettyCode from 'rehype-pretty-code';
 import rehypeRaw from 'rehype-raw';
 import rehypeSlug from 'rehype-slug';
 
+import { getClientIp } from '@/lib/client-ip';
 import { prisma } from '@/lib/prisma';
 
-export async function trackSiteVisit(ip: string) {
+export async function trackSiteVisit() {
   try {
+    // IP는 클라이언트 인자가 아니라 서버에서 직접 읽는다 (위조 방지, 레이아웃 정적화)
+    const ip = await getClientIp();
     const oneDayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
     const existingVisit = await prisma.siteVisit.findFirst({
       where: {
