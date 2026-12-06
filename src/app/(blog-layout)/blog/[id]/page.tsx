@@ -134,17 +134,19 @@ export default async function Page({ params }: Props) {
             {title}
           </H1Typography>
 
-          <div className='text-muted-foreground flex items-center gap-3 text-sm'>
-            <time className='font-medium'>
+          {/* 항목 안에서는 줄바꿈하지 않고, 좁은 화면에서는 항목 단위로만 다음 줄로 넘긴다 */}
+          <div className='text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 text-sm'>
+            <time className='font-medium whitespace-nowrap'>
               {getFormattedDate(new Date(date), 'yyyy년 M월 d일')}
             </time>
-            <span className='text-muted-foreground/30'>·</span>
-            <div className='flex items-center gap-1'>
+            {/* 구분점은 sm 이상에서만: 모바일에서 줄 끝에 '·'만 남지 않도록 gap으로만 구분 */}
+            <span className='text-muted-foreground/30 hidden sm:inline'>·</span>
+            <div className='flex items-center gap-1 whitespace-nowrap'>
               <Eye className='h-3.5 w-3.5' />
               <span>{viewCount?.toLocaleString() ?? 0} views</span>
             </div>
-            <span className='text-muted-foreground/30'>·</span>
-            <div className='flex items-center gap-1'>
+            <span className='text-muted-foreground/30 hidden sm:inline'>·</span>
+            <div className='flex items-center gap-1 whitespace-nowrap'>
               <Clock className='h-3.5 w-3.5' />
               <span>{readingTime ?? 5} min read</span>
             </div>
