@@ -1,3 +1,4 @@
+import { Metadata } from 'next';
 import Link from 'next/link';
 
 import {
@@ -20,13 +21,19 @@ import {
   GetProjectsQuery,
 } from '@/generated/gql/graphql';
 import { getClient } from '@/lib/apollo-client';
-import { getFormattedDate } from '@/lib/utils';
+import { getFormattedDate, toPlainExcerpt } from '@/lib/utils';
 
 import { GET_POSTS } from './(blog-layout)/blog/page.queries';
 import { ProjectCard } from './project/_components/project-card';
 import { GET_PROJECTS } from './project/page.queries';
 import { TilCard } from './til/_components/til-card';
 import { GET_DAILY_TILS } from './til/page.queries';
+
+export const metadata: Metadata = {
+  alternates: {
+    canonical: '/',
+  },
+};
 
 export default async function HomePage() {
   const [blogRes, tilsRes, projectsRes] = await Promise.all([
@@ -116,30 +123,23 @@ export default async function HomePage() {
           </div>
 
           <div className='grid grid-cols-1 gap-8 md:grid-cols-2 md:gap-10 lg:grid-cols-3'>
-            {recentBlogs.map((post) => {
-              const excerpt =
-                post.content
-                  ?.replace(/[#*`>_~-]/g, '')
-                  .trim()
-                  .slice(0, 120) + '...';
-              return (
-                <BlogCard
-                  key={post.id}
-                  id={post.id}
-                  url={`/blog/${post.id}`}
-                  title={post.title}
-                  thumbnail={post.thumbnail || ''}
-                  viewCount={post.viewCount}
-                  tags={post.tags}
-                  excerpt={excerpt}
-                  date={getFormattedDate(
-                    new Date(Number(post.createdAt)),
-                    'yyyy. MM. dd',
-                  )}
-                  readingTime={post.readingTime}
-                />
-              );
-            })}
+            {recentBlogs.map((post) => (
+              <BlogCard
+                key={post.id}
+                id={post.id}
+                url={`/blog/${post.id}`}
+                title={post.title}
+                thumbnail={post.thumbnail || ''}
+                viewCount={post.viewCount}
+                tags={post.tags}
+                excerpt={toPlainExcerpt(post.content, 120)}
+                date={getFormattedDate(
+                  new Date(Number(post.createdAt)),
+                  'yyyy. MM. dd',
+                )}
+                readingTime={post.readingTime}
+              />
+            ))}
           </div>
         </section>
 

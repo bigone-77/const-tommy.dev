@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 
 import { Badge } from '@/components/ui/badge';
-import { cn } from '@/lib/utils';
+import { cn, toPlainExcerpt } from '@/lib/utils';
 
 interface TilCardProps {
   id: string;
@@ -22,13 +22,7 @@ export function TilCard({
   content = '',
   className,
 }: TilCardProps) {
-  const excerpt = content
-    ? content
-        .replace(/[#*`_]/g, '')
-        .replace(/!\[.*?\]\(.*?\)/g, '')
-        .replace(/\[.*?\]\(.*?\)/g, '')
-        .slice(0, 160) + (content.length > 160 ? '...' : '')
-    : '';
+  const excerpt = toPlainExcerpt(content, 160);
 
   return (
     <div className={cn('group relative', className)}>

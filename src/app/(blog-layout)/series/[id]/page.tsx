@@ -9,7 +9,7 @@ import { AppLayout } from '@/components/app-layout';
 import { Button } from '@/components/ui/button';
 import { getClient } from '@/lib/apollo-client';
 import { BreadcrumbSetter } from '@/lib/breadcrumb-store';
-import { getFormattedDate } from '@/lib/utils';
+import { getFormattedDate, toPlainExcerpt } from '@/lib/utils';
 
 import { BlogCard } from '../../blog/_components/blog-card';
 import { GET_SERIES_DETAIL } from './page.queries';
@@ -168,9 +168,7 @@ export default async function Page({ params }: Props) {
                   new Date(Number(post.createdAt)),
                   'M월 d일, yyyy년',
                 )}
-                excerpt={
-                  post.content?.replace(/[#*`>_~-]/g, '').slice(0, 130) + '...'
-                }
+                excerpt={toPlainExcerpt(post.content, 130)}
               />
             </div>
           ))}

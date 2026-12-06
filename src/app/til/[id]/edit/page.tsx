@@ -1,3 +1,4 @@
+import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
 import { AppLayout } from '@/components/app-layout';
@@ -6,6 +7,10 @@ import { prisma } from '@/lib/prisma';
 
 // 🚀 경로 확인 필요
 import { updateTilAction } from './page.actions';
+
+export const metadata: Metadata = {
+  robots: { index: false },
+};
 
 export default async function Page({
   params,

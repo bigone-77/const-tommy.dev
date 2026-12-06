@@ -1,7 +1,7 @@
 import { AppLayout } from '@/components/app-layout';
 import { TagFilter } from '@/components/tag-filter';
 import { getClient } from '@/lib/apollo-client';
-import { getFormattedDate } from '@/lib/utils';
+import { getFormattedDate, toPlainExcerpt } from '@/lib/utils';
 
 import { GET_POSTS } from '../page.queries';
 import { BlogCard } from './blog-card';
@@ -50,9 +50,7 @@ export async function BlogContent({ selectedTag }: { selectedTag: string }) {
                 new Date(Number(post.createdAt)),
                 'M월 d일, yyyy년',
               )}
-              excerpt={
-                post.content?.replace(/[#*`>_~-]/g, '').slice(0, 130) + '...'
-              }
+              excerpt={toPlainExcerpt(post.content, 130)}
             />
           ))}
         </div>
