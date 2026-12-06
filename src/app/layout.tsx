@@ -65,6 +65,11 @@ export const metadata: Metadata = {
       },
     ],
   },
+  // 하위 페이지에서 twitter를 따로 선언하면 이 값이 통째로 대체되므로 card를 함께 넣을 것.
+  // title/description/image는 Next가 openGraph 값에서 채운다.
+  twitter: {
+    card: 'summary_large_image',
+  },
 };
 
 export default function RootLayout({
