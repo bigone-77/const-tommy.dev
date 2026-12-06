@@ -18,8 +18,8 @@ import { TableOfContents } from '@/components/table-of-contents';
 import { Button } from '@/components/ui/button';
 import { H1Typography } from '@/components/ui/typography';
 import { auth } from '@/lib/auth';
+import { getPublishedPost } from '@/lib/blog';
 import { BreadcrumbSetter } from '@/lib/breadcrumb-store';
-import { getBlogSource } from '@/lib/source';
 import { extractHeadings } from '@/lib/toc';
 import { getFormattedDate } from '@/lib/utils';
 import { getMDXComponents } from '@/mdx-components';
@@ -39,16 +39,16 @@ export async function generateMetadata({
   params: Promise<{ id: string }>;
 }): Promise<Metadata> {
   const { id } = await params;
-  const blogSource = await getBlogSource();
-  const page = blogSource.getPage([id]);
+  // cache()로 감싼 단건 조회: 같은 요청의 페이지 본문과 쿼리 1번을 공유한다
+  const post = await getPublishedPost(id);
 
-  if (!page) {
+  if (!post) {
     return {
       title: 'Post Not Found',
     };
   }
 
-  const { title, tags, thumbnail } = page.data;
+  const { title, tags, thumbnail } = post;
 
   const ogImage = thumbnail || '/og-image.png';
 
@@ -83,15 +83,12 @@ export default async function Page({ params }: Props) {
 
   const { id } = await params;
 
-  const blogSource = await getBlogSource();
-  const page = blogSource.getPage([id]);
+  const post = await getPublishedPost(id);
 
-  if (!page) return notFound();
+  if (!post) return notFound();
 
-  const { title, date, content, tags, seriesId, viewCount, readingTime } =
-    page.data;
-
-  console.log(seriesId, 'seriesId');
+  const { title, content, tags, seriesId, viewCount, readingTime } = post;
+  const date = post.createdAt;
 
   const headings = extractHeadings(content);
   const hasToc = headings?.length > 0;

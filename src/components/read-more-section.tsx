@@ -1,7 +1,7 @@
 import Link from 'next/link';
 
 import { AppImage } from '@/components/app-image';
-import { getBlogSource } from '@/lib/source';
+import { getRelatedPostCandidates } from '@/lib/blog';
 import { getFormattedDate } from '@/lib/utils';
 
 interface ReadMoreSectionProps {
@@ -15,25 +15,24 @@ export async function ReadMoreSection({
   currentTags = [],
   currentSeriesId,
 }: ReadMoreSectionProps) {
-  const blogSource = await getBlogSource();
-  const allPages = blogSource.getPages();
+  // 점수 계산에 공개 글 전체가 필요하지만, 본문(content) 없이 필요한 필드만 조회한다
+  const candidates = await getRelatedPostCandidates();
 
-  const recommendedPosts = allPages
-    .filter((page) => page.slugs[0] !== currentId)
-    .map((page) => {
-      const isSameSeries =
-        currentSeriesId && page.data.seriesId === currentSeriesId;
+  const recommendedPosts = candidates
+    .filter((post) => post.id !== currentId)
+    .map((post) => {
+      const isSameSeries = currentSeriesId && post.seriesId === currentSeriesId;
       const seriesScore = isSameSeries ? 1000 : 0;
 
       const tagOverlap = currentTags.filter((tag) =>
-        page.data.tags?.includes(tag),
+        post.tags?.includes(tag),
       ).length;
 
       return {
-        url: `/blog/${page.slugs[0]}`,
-        title: page.data.title,
-        date: new Date(page.data.date),
-        thumbnail: page.data.thumbnail,
+        url: `/blog/${post.id}`,
+        title: post.title,
+        date: post.createdAt,
+        thumbnail: post.thumbnail,
         relevanceScore: seriesScore + tagOverlap,
       };
     })
