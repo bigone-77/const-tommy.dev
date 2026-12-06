@@ -18,8 +18,7 @@ import { Button } from '@/components/ui/button';
 import { H1Typography } from '@/components/ui/typography';
 import { auth } from '@/lib/auth';
 import { BreadcrumbSetter } from '@/lib/breadcrumb-store';
-import { prisma } from '@/lib/prisma';
-import { getTilSource } from '@/lib/source';
+import { getPublishedTil } from '@/lib/til';
 import { extractHeadings } from '@/lib/toc';
 import {
   extractFirstImage,
@@ -37,11 +36,8 @@ interface Props {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
 
-  // 메타데이터에는 한 건만 필요하므로 전체 목록(getTilSource) 대신 단건 조회
-  const til = await prisma.til.findFirst({
-    where: { id, published: true },
-    select: { title: true, content: true, createdAt: true, tags: true },
-  });
+  // cache()로 감싼 단건 조회: 같은 요청의 페이지 본문과 쿼리 1번을 공유한다
+  const til = await getPublishedTil(id);
 
   if (!til) {
     return { title: { absolute: 'TIL Not Found | Tommy Shin' } };
@@ -79,12 +75,12 @@ export default async function Page({ params }: Props) {
   const isAdmin = session?.user?.isAdmin;
   const { id } = await params;
 
-  const tilSource = await getTilSource();
-  const page = tilSource.getPage([id]);
+  const til = await getPublishedTil(id);
 
-  if (!page) return notFound();
+  if (!til) return notFound();
 
-  const { title, date, content, tags } = page.data;
+  const { title, content, tags } = til;
+  const date = til.createdAt;
 
   const headings = extractHeadings(content);
   const hasToc = headings?.length > 0;
