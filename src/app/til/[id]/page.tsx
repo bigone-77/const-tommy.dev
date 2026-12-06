@@ -1,3 +1,4 @@
+import { Metadata } from 'next';
 import { MDXRemote } from 'next-mdx-remote/rsc';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -17,15 +18,60 @@ import { Button } from '@/components/ui/button';
 import { H1Typography } from '@/components/ui/typography';
 import { auth } from '@/lib/auth';
 import { BreadcrumbSetter } from '@/lib/breadcrumb-store';
+import { prisma } from '@/lib/prisma';
 import { getTilSource } from '@/lib/source';
 import { extractHeadings } from '@/lib/toc';
-import { getFormattedDate } from '@/lib/utils';
+import {
+  extractFirstImage,
+  getFormattedDate,
+  toPlainExcerpt,
+} from '@/lib/utils';
 import { getMDXComponents } from '@/mdx-components';
 
 import { deleteTil } from './page.actions';
 
 interface Props {
   params: Promise<{ id: string }>;
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { id } = await params;
+
+  // 메타데이터에는 한 건만 필요하므로 전체 목록(getTilSource) 대신 단건 조회
+  const til = await prisma.til.findFirst({
+    where: { id, published: true },
+    select: { title: true, content: true, createdAt: true, tags: true },
+  });
+
+  if (!til) {
+    return { title: { absolute: 'TIL Not Found | Tommy Shin' } };
+  }
+
+  const title = `${til.title} | Tommy Shin`;
+  const description = toPlainExcerpt(til.content, 160);
+  const url = `/til/${id}`;
+  // Til 모델에는 thumbnail 필드가 없어 본문 첫 이미지를 썸네일로 사용
+  const image = extractFirstImage(til.content) ?? '/og-image.png';
+
+  return {
+    title: { absolute: title },
+    description,
+    keywords: til.tags,
+    alternates: {
+      canonical: url,
+    },
+    openGraph: {
+      title,
+      description,
+      url,
+      images: [image],
+      siteName: 'const-tommy.dev',
+      locale: 'ko_KR',
+      type: 'article',
+      publishedTime: til.createdAt.toISOString(),
+      tags: til.tags,
+    },
+  };
 }
 
 export default async function Page({ params }: Props) {

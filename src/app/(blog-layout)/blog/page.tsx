@@ -18,6 +18,9 @@ export const metadata: Metadata = {
     title: 'Blog | const-tommy.dev',
     description: 'Tommy의 기술 블로그',
     url: '/blog',
+    images: ['/og-image.png'],
+    siteName: 'const-tommy.dev',
+    locale: 'ko_KR',
   },
 };
 

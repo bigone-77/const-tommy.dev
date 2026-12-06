@@ -1,5 +1,6 @@
 import { Suspense } from 'react';
 
+import { Metadata } from 'next';
 import Link from 'next/link';
 
 import { PenTool, PlusIcon } from 'lucide-react';
@@ -19,6 +20,27 @@ import {
   TilChartSkeleton,
   TilDailySkeleton,
 } from './_components/til-skeletons';
+
+const TITLE = 'TIL | Tommy Shin';
+const DESCRIPTION = '알게 된 것들을 짧게 남깁니다.';
+
+export const metadata: Metadata = {
+  // 루트 template('%s | const-tommy.dev')이 덧붙지 않도록 absolute 사용
+  title: { absolute: TITLE },
+  description: DESCRIPTION,
+  alternates: {
+    canonical: '/til',
+  },
+  openGraph: {
+    title: TITLE,
+    description: DESCRIPTION,
+    url: '/til',
+    images: ['/og-image.png'],
+    siteName: 'const-tommy.dev',
+    locale: 'ko_KR',
+    type: 'website',
+  },
+};
 
 export default async function Page({
   searchParams,

@@ -18,6 +18,9 @@ export const metadata: Metadata = {
     title: 'Series | const-tommy.dev',
     description: 'Tommy의 기술 시리즈',
     url: '/series',
+    images: ['/og-image.png'],
+    siteName: 'const-tommy.dev',
+    locale: 'ko_KR',
   },
 };
 

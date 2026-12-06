@@ -42,9 +42,8 @@ export const metadata: Metadata = {
     address: false,
   },
   metadataBase: new URL('https://const-tommy.dev'),
-  alternates: {
-    canonical: '/',
-  },
+  // canonical은 루트에 두지 않는다: 하위 페이지가 덮어쓰지 않으면 '/'가 그대로 상속되어
+  // 모든 페이지가 홈의 중복으로 취급된다. 각 페이지에서 명시적으로 선언할 것.
   verification: {
     other: {
       'naver-site-verification': '3a702e2d388f0641f86399972cf78345d03730ad',
